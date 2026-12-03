@@ -11,8 +11,10 @@
     <application
         android:allowBackup="true"
         android:hardwareAccelerated="true"
-        android:label="ReadM8"
+        android:icon="@mipmap/ic_readapp"
+        android:label="ReadBox"
         android:requestLegacyExternalStorage="true"
+        android:roundIcon="@mipmap/ic_readapp"
         android:theme="@style/Theme.ReadM8"
         android:usesCleartextTraffic="true">
 
