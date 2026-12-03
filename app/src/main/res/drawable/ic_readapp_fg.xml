@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Vòng sáng mảnh ánh vàng ngoài rìa -->
+    <path
+        android:pathData="M 54,18 A 36,36 0 1,0 54,90 A 36,36 0 1,0 54,18 Z"
+        android:strokeColor="#38F59E0B"
+        android:strokeWidth="1.4" />
+
+    <!-- Dải sóng âm thanh giọng đọc AI phía trên -->
+    <path
+        android:pathData="M 54,31.5 L 54,40.5"
+        android:strokeColor="#FBBF24"
+        android:strokeWidth="2.5"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M 48.8,33.6 L 48.8,38.4 M 59.2,33.6 L 59.2,38.4"
+        android:strokeColor="#F59E0B"
+        android:strokeWidth="2.4"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M 43.6,35.2 L 43.6,36.8 M 64.4,35.2 L 64.4,36.8"
+        android:strokeColor="#D97706"
+        android:strokeWidth="2.3"
+        android:strokeLineCap="round" />
+
+    <!-- Đổ bóng dưới cuốn sách -->
+    <path
+        android:fillColor="#55000000"
+        android:pathData="M 26.5,50 L 26.5,73 C 35,70 45.5,70 54,75.5 C 62.5,70 73,70 81.5,73 L 81.5,50 Z" />
+
+    <!-- Dải ruy-băng đánh dấu trang dưới gáy sách -->
+    <path
+        android:fillColor="#E11D48"
+        android:pathData="M 51.6,70 L 51.6,78.2 L 54,75.8 L 56.4,78.2 L 56.4,70 Z" />
+
+    <!-- Bìa cứng vàng đồng bọc ngoài -->
+    <path
+        android:fillColor="#D97706"
+        android:pathData="M 26.5,48 L 26.5,71 C 35,68 45.5,68 54,73.5 C 62.5,68 73,68 81.5,71 L 81.5,48 L 79,48 L 79,68.5 C 72,65.5 62,65.5 54,70.5 C 46,65.5 36,65.5 29,68.5 L 29,48 Z" />
+
+    <!-- Trang sách bên trái (kem sáng) -->
+    <path
+        android:fillColor="#FFFBEB"
+        android:pathData="M 54,47.5 C 46,42.5 36,42.5 29,45.5 L 29,68.5 C 36,65.5 46,65.5 54,70.5 Z" />
+
+    <!-- Trang sách bên phải (vàng ngà nhẹ tạo chiều sâu) -->
+    <path
+        android:fillColor="#FEF3C7"
+        android:pathData="M 54,47.5 C 62,42.5 72,42.5 79,45.5 L 79,68.5 C 72,65.5 62,65.5 54,70.5 Z" />
+
+    <!-- Đường nếp gấp gáy sách -->
+    <path
+        android:pathData="M 54,47.5 L 54,70.5"
+        android:strokeColor="#D4B483"
+        android:strokeWidth="1.2" />
+
+    <!-- Dòng chữ tối giản trang trái -->
+    <path
+        android:pathData="M 33.8,51 Q 41,49.2 48.8,52 M 33.8,56.5 Q 41,54.7 48.8,57.5 M 33.8,62 Q 41,60.3 46.2,62.4"
+        android:strokeColor="#94A3B8"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round" />
+
+    <!-- Dòng chữ tối giản trang phải -->
+    <path
+        android:pathData="M 59.2,52 Q 67,49.2 74.2,51 M 59.2,57.5 Q 67,54.7 74.2,56.5 M 59.2,62.4 Q 65,60.7 71.2,61.8"
+        android:strokeColor="#94A3B8"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round" />
+</vector>
