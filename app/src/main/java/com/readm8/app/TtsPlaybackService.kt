@@ -26,7 +26,7 @@ class TtsPlaybackService : Service() {
     private val mainHandler = Handler(Looper.getMainLooper())
     private var wifiLock: WifiManager.WifiLock? = null
 
-    private var currentTitle: String = "ReadM8"
+    private var currentTitle: String = "ReadBox"
     private var currentStatus: String = "Đang đọc sách..."
     private var currentPlaying: Boolean = true
 
@@ -119,7 +119,7 @@ class TtsPlaybackService : Service() {
                     "Đọc sách nền",
                     NotificationManager.IMPORTANCE_LOW
                 ).apply {
-                    description = "Giữ ReadM8 tiếp tục đọc sách khi tắt màn hình"
+                    description = "Giữ ReadBox tiếp tục đọc sách khi tắt màn hình"
                     setShowBadge(false)
                     setSound(null, null)
                 }

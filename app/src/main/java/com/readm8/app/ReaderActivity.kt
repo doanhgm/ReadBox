@@ -47,6 +47,7 @@ class ReaderActivity : AppCompatActivity() {
     // Chế độ sách chữ
     private var parsedBook: ParsedBook? = null
     private var chapterIndex = 0
+    private var chapterRevision = 0
     private var pendingScrollRatio = 0f
     private var currentScrollRatio = 0f
     private var autoStartTtsNextChapter = false
@@ -755,12 +756,12 @@ class ReaderActivity : AppCompatActivity() {
         pageSeekBar.progress = index
         progressText.text = "${ch.title}  (${index + 1}/${book.chapters.size})"
 
-        val wrapped = injectReaderAssets(ch.htmlContent)
+        val wrapped = injectReaderAssets(ch.htmlContent, ++chapterRevision)
         webView.loadDataWithBaseURL(ch.baseUrl, wrapped, "text/html", "UTF-8", null)
         saveProgress()
     }
 
-    private fun injectReaderAssets(rawHtml: String): String {
+    private fun injectReaderAssets(rawHtml: String, revision: Int): String {
         val injectHead = """
             <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
             <style id="readm8-style">
@@ -781,38 +782,67 @@ class ReaderActivity : AppCompatActivity() {
         val injectScript = """
             <script>
               (function() {
-                var sx = 0, sy = 0;
+                var start = null;
+                var revision = $revision;
+                function selectingText() {
+                  var selection = window.getSelection && window.getSelection();
+                  return selection && !selection.isCollapsed;
+                }
+                function trackedTouch(e) {
+                  if (!start) return null;
+                  for (var i = 0; i < e.changedTouches.length; i++) {
+                    if (e.changedTouches[i].identifier === start.id) return e.changedTouches[i];
+                  }
+                  return null;
+                }
                 document.addEventListener('touchstart', function(e) {
-                  if (e.touches.length === 1) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }
+                  var t = e.touches[0];
+                  start = e.touches.length === 1 && !selectingText()
+                    ? { id: t.identifier, x: t.clientX, y: t.clientY, moved: false } : null;
                 }, {passive: true});
+                document.addEventListener('touchmove', function(e) {
+                  if (e.touches.length !== 1 || selectingText()) { start = null; return; }
+                  var t = trackedTouch(e);
+                  if (!t) return;
+                  var dx = Math.abs(t.clientX - start.x), dy = Math.abs(t.clientY - start.y);
+                  if (Math.max(dx, dy) > 18) start.moved = true;
+                  if (dx >= 12 && dx > dy * 1.25 && e.cancelable) e.preventDefault();
+                }, {passive: false});
+                document.addEventListener('touchcancel', function() { start = null; });
                 document.addEventListener('touchend', function(e) {
-                  if (e.changedTouches.length !== 1) return;
-                  var t = e.changedTouches[0];
-                  if (Math.abs(t.clientX - sx) > 18 || Math.abs(t.clientY - sy) > 18) return;
+                  var t = trackedTouch(e), origin = start;
+                  start = null;
+                  if (!t || e.touches.length || selectingText()) return;
+                  var dx = t.clientX - origin.x, dy = Math.abs(t.clientY - origin.y);
+                  var threshold = Math.max(42, Math.min(65, window.innerWidth * 0.13));
+                  if (Math.abs(dx) >= threshold && Math.abs(dx) > dy * 1.25) {
+                    if (e.cancelable) e.preventDefault();
+                    window.readM8Step(dx < 0 ? 1 : -1);
+                    return;
+                  }
+                  if (origin.moved || Math.abs(dx) > 18 || dy > 18) return;
                   if (e.target && e.target.closest && e.target.closest('a')) return;
-                  var sel = window.getSelection ? window.getSelection().toString() : '';
-                  if (sel && sel.length > 0) return;
                   var w = window.innerWidth;
                   if (t.clientX < w * 0.22) ReadM8.onTapZone('left');
                   else if (t.clientX > w * 0.78) ReadM8.onTapZone('right');
                   else ReadM8.onTapZone('center');
-                }, {passive: true});
+                }, {passive: false});
 
                 window.readM8Step = function(dir) {
                   var step = Math.round(window.innerHeight * 0.88);
                   var cur = window.scrollY || document.documentElement.scrollTop || 0;
                   var maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
                   if (dir > 0) {
-                    if (cur >= maxY - 12) ReadM8.onEdgeReached('next');
-                    else window.scrollBy({top: step, behavior: 'smooth'});
+                    if (cur >= maxY - 12) { ReadM8.onEdgeReached('next', revision); return; }
+                    window.scrollBy({top: step, behavior: 'smooth'});
                   } else {
-                    if (cur <= 12) ReadM8.onEdgeReached('prev');
-                    else window.scrollBy({top: -step, behavior: 'smooth'});
+                    if (cur <= 12) { ReadM8.onEdgeReached('prev', revision); return; }
+                    window.scrollBy({top: -step, behavior: 'smooth'});
                   }
                   setTimeout(function() {
                     var c = window.scrollY || document.documentElement.scrollTop || 0;
                     var m = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-                    ReadM8.onProgress(Math.min(1, Math.max(0, c / m)));
+                    ReadM8.onProgress(Math.min(1, Math.max(0, c / m)), revision);
                   }, 320);
                 };
 
@@ -879,7 +909,7 @@ class ReaderActivity : AppCompatActivity() {
                   timer = setTimeout(function() {
                     var c = window.scrollY || document.documentElement.scrollTop || 0;
                     var m = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-                    ReadM8.onProgress(Math.min(1, Math.max(0, c / m)));
+                    ReadM8.onProgress(Math.min(1, Math.max(0, c / m)), revision);
                   }, 300);
                 }, {passive: true});
               })();
@@ -888,8 +918,8 @@ class ReaderActivity : AppCompatActivity() {
 
         return if (rawHtml.contains("</head>", true) && rawHtml.contains("</body>", true)) {
             rawHtml
-                .replaceFirst(Regex("</head>", RegexOption.IGNORE_CASE), "$injectHead</head>")
-                .replaceFirst(Regex("</body>", RegexOption.IGNORE_CASE), "$injectScript</body>")
+                .replaceFirst("</head>", "$injectHead</head>", ignoreCase = true)
+                .replaceFirst("</body>", "$injectScript</body>", ignoreCase = true)
         } else {
             "<!DOCTYPE html><html><head><meta charset='utf-8'>$injectHead</head><body>$rawHtml$injectScript</body></html>"
         }
@@ -961,22 +991,31 @@ class ReaderActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
-        fun onEdgeReached(dir: String) {
+        fun onEdgeReached(dir: String, revision: Int) {
             runOnUiThread {
+                if (revision != chapterRevision) return@runOnUiThread
                 val book = parsedBook ?: return@runOnUiThread
                 if (dir == "next") {
-                    if (chapterIndex + 1 < book.chapters.size) loadChapter(chapterIndex + 1, 0f)
+                    if (chapterIndex + 1 < book.chapters.size) {
+                        stopTtsAndHideBar()
+                        loadChapter(chapterIndex + 1, 0f)
+                    }
                     else Toast.makeText(this@ReaderActivity, "Đã đến cuối sách", Toast.LENGTH_SHORT).show()
                 } else if (dir == "prev") {
-                    if (chapterIndex > 0) loadChapter(chapterIndex - 1, 0.98f)
+                    if (chapterIndex > 0) {
+                        stopTtsAndHideBar()
+                        loadChapter(chapterIndex - 1, 1f)
+                    }
                     else Toast.makeText(this@ReaderActivity, "Đang ở đầu sách", Toast.LENGTH_SHORT).show()
                 }
             }
         }
 
         @JavascriptInterface
-        fun onProgress(ratio: Float) {
-            currentScrollRatio = ratio
+        fun onProgress(ratio: Float, revision: Int) {
+            runOnUiThread {
+                if (revision == chapterRevision) currentScrollRatio = ratio
+            }
         }
 
         @JavascriptInterface

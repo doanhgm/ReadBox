@@ -66,7 +66,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         val title = TextView(this).apply {
-            text = "READ M8"
+            text = "ReadBox"
             setTextColor(Color.parseColor("#FFF59E0B"))
             textSize = 21f
             typeface = Typeface.DEFAULT_BOLD

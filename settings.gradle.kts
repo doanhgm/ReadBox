@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "ReadM8"
+rootProject.name = "ReadBox"
 include(":app")

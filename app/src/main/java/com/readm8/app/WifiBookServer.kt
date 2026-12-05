@@ -203,7 +203,7 @@ class WifiBookServer(
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ReadM8 - Nạp Sách Wi-Fi</title>
+<title>ReadBox - Nạp Sách Wi-Fi</title>
 <style>
   body { background:#141418; color:#f2f2f7; font-family:system-ui,sans-serif; max-width:520px; margin:32px auto; padding:0 16px; }
   h1 { color:#f59e0b; margin:0 0 6px; font-size:24px; }
