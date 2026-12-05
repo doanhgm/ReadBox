@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'wasm-unsafe-eval'; object-src 'none'; base-uri 'none'">
+<meta name="theme-color" content="#141418">
+<meta name="description" content="Thư viện sách cá nhân, đọc và nghe sách trên iPhone.">
+<meta name="apple-mobile-web-app-title" content="ReadBox">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./assets/icon-192.png">
+<link rel="icon" href="./assets/icon-192.png">
+<link rel="stylesheet" href="./style.css?v=7b979b236181">
+<title>ReadBox</title>
+</head>
+<body>
+<main id="library">
+  <header class="library-head">
+    <h1>ReadBox</h1>
+    <div class="actions">
+      <button id="import" type="button">＋ Thêm sách</button>
+      <button id="wifi" type="button" aria-controls="wifi-panel" aria-expanded="false">Nạp Wi‑Fi</button>
+      <button id="settings" class="chip-icon" type="button" aria-label="Cài đặt">⚙</button>
+    </div>
+    <input id="local-files" type="file" multiple accept=".epub,.pdf,.mobi,.prc,.azw3,.txt,.md,.html,.htm,.fb2,.cbz" hidden>
+  </header>
+  <section class="wifi-panel" id="wifi-panel" aria-label="Nhận sách qua Wi-Fi" hidden></section>
+  <label class="search"><input type="search" id="search" placeholder="Tìm tên sách hoặc đuôi (.epub, .pdf…)" aria-label="Tìm sách trong thư viện"></label>
+  <div class="library-status"><span id="book-count"></span><a id="send-link" href="?gui-sach">Gửi từ máy tính</a></div>
+  <div id="books"></div>
+  <section class="empty" id="empty" hidden>
+    <h2>Chưa thấy sách nào.</h2>
+    <p>Bấm <strong>Nạp Wi‑Fi</strong> để gửi sách từ máy tính, hoặc bấm <strong>Thêm sách</strong> để chọn file từ ứng dụng Tệp.</p>
+    <button id="try-book" class="text-button" type="button">Đọc một cuốn mẫu</button>
+  </section>
+</main>
+<main id="reader" hidden>
+  <header class="reader-title">
+    <button id="back" type="button" aria-label="Về thư viện"><span aria-hidden="true">‹</span> Thư viện</button>
+    <strong id="reading-name"></strong>
+    <button id="reader-export" type="button">Xuất sách</button>
+  </header>
+  <div id="paper" tabindex="0" aria-label="Nội dung sách"></div>
+  <div id="audio-tools" hidden>
+    <div class="audio-row"><span id="audio-status" aria-live="polite"></span><button id="stop" type="button">Dừng</button></div>
+    <div class="audio-row">
+      <button id="segment-back" type="button" aria-label="Đoạn trước">Đoạn trước</button><button id="pause" type="button">Tạm dừng</button><button id="segment-next" type="button" aria-label="Đoạn sau">Đoạn sau</button><button id="audio-settings" type="button">Giọng đọc</button>
+    </div>
+    <audio id="audio" preload="auto" playsinline></audio>
+  </div>
+  <nav class="page-bar" aria-label="Công cụ đọc sách">
+    <div class="page-position"><button id="jump" type="button" aria-label="Chuyển trang hoặc chương"></button><input id="seek" type="range" min="1" max="1" value="1" aria-label="Vị trí đọc" disabled></div>
+    <div class="reader-actions">
+      <button id="listen" class="primary" type="button">Nghe đọc sách</button>
+      <button id="toc" type="button">Mục lục</button>
+    </div>
+    <div class="page-controls">
+      <button id="prev" type="button">Trước</button>
+      <button id="night" class="night" type="button" aria-pressed="false"><span id="night-icon" aria-hidden="true">☾</span> <span id="night-label">Đọc đêm</span></button>
+      <button id="appearance" type="button" aria-label="Giao diện đọc">Aa</button>
+      <button id="next" type="button">Sau</button>
+    </div>
+  </nav>
+</main>
+<main class="sender" id="sender" hidden>
+  <header class="library-head"><h1>ReadBox</h1><a class="back-link" href="./">Về thư viện</a></header>
+  <section class="send-card"><h2>Nạp sách Wi‑Fi</h2><div id="sender-body"></div></section>
+</main>
+<dialog id="dialog"><form method="dialog" class="dialog-top"><h2 id="dialog-title"></h2><button value="cancel" aria-label="Đóng">×</button></form><div id="dialog-body"></div></dialog>
+<div role="status" id="notice" aria-live="polite"></div>
+<script type="module" src="./assets/app.js?v=1b7c59bc84b6"></script>
+</body>
+</html>
